@@ -1,8 +1,12 @@
-# Picking up items on the way out of a maze
+# Maze routes and knapsack choices
 
-Give the bag a capacity of four and the solver walks straight past A. Give it five and it picks A up. The interesting bit is that it takes exactly the same route both times.
+This Python solver finds the most valuable set of items you can carry to the exit in a fixed number of moves. If two walks collect the same value, it takes the shorter one.
 
-![The ten-step route from S through A, B and C to the exit E](route.svg)
+[Read the algorithm and timing report](report.md) · [Search implementation](route.py) · [Tests](test_route.py)
+
+![Ten moves from S down to A, across B and C and up to the exit E](route.svg)
+
+Give the bag a capacity of four and the solver walks straight past A. Give it five and it picks A up. It takes exactly the same route both times.
 
 | Item | Weight | Value |
 | --- | ---: | ---: |
@@ -12,9 +16,9 @@ Give the bag a capacity of four and the solver walks straight past A. Give it fi
 
 A is worth the most on its own. With four units of space, taking it leaves you with one spare and nothing else fits. B and C together are worth ten. With five units you can take A and one of the others for eleven.
 
-## Try changing the capacity
+## Try it
 
-You'll need Python 3.10 or later. The last column shows what's in the bag after each move.
+Run these from the repository with Python 3.10 or later. The solver uses the standard library.
 
 ```sh
 python route.py
@@ -23,14 +27,10 @@ python route.py --steps 9
 python -m unittest -v
 ```
 
-Nine moves won't get you out. Each successful run updates [route.svg](route.svg), so the last example leaves the previous drawing in place.
+The last column shows what's in the bag. Look for `BC` and `Value: 10` on the first run, then `AC` and `Value: 11` on the second. Nine moves won't get you out, so the third command exits with a message and leaves the previous drawing in place.
 
-## Keeping track of where I've been
+## Why the bag matters
 
-My original RMIT project involved recursive and memoised knapsack solvers and an explorer that didn't know where the items were. I tried reducing the cost of visiting promising squares and adding a penalty for going back over old ground. The problem was that if every unseen square had the same estimated value, it didn't help much with choosing a direction.
+If I walk down a dead end and come back with an item, I'm back on the same square with a different set of choices. The breadth-first search remembers both the square and what I'm carrying. There's a [test for that case](test_route.py).
 
-For this follow-up I used AI assistance to build a small example where all the items are visible. That gives me a way to work out the best possible haul for a fixed number of moves.
-
-[The breadth-first search](route.py) remembers the square and the contents of the bag. If I walk down a dead end and come back with an item, I'm back on the same square but I've got a different set of choices. There's a [test for that case](test_route.py).
-
-With the same bag on the same square, the earlier visit always leaves at least as many moves. That's safe to assume here because each move costs one. Reaching the exit ends the walk. The main limitation is the number of possible bags. With *k* items there can be up to 2ᵏ combinations per square.
+My original RMIT work included recursive and memoised knapsack solvers and an explorer that didn't know where the items were. I used AI assistance to build this follow-up with a visible map so I could check the best possible result on small examples. The [report](report.md) explains why changing the knapsack algorithm made so little difference to my original timings.
